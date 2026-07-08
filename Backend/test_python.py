@@ -1,0 +1,1 @@
+print("Ameen AI Trader is running")

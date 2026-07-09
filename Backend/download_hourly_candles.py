@@ -11,7 +11,7 @@ BASE_URL = "https://api.binance.com/api/v3/klines"
 SYMBOL = "BTCUSDT"
 INTERVAL = "1h"
 LIMIT = 1000
-DAYS_TO_DOWNLOAD = 365
+DAYS_TO_DOWNLOAD = 1825
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_FILE = PROJECT_ROOT / "Data" / "btc_hourly_candles.csv"

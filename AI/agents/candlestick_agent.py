@@ -108,11 +108,17 @@ def candle_details(candle):
     }
 
 
-def analyze_candlestick(candles):
-    # أحدث صف قد يكون شمعة ما زالت مفتوحة.
-    current = candles[-2]
-    previous = candles[-3]
-    earlier = candles[-4]
+def analyze_candlestick(candles, ignore_last_open=True):
+    if ignore_last_open:
+        current = candles[-2]
+        previous = candles[-3]
+        earlier = candles[-4]
+        last_three_closed = candles[-4:-1]
+    else:
+        current = candles[-1]
+        previous = candles[-2]
+        earlier = candles[-3]
+        last_three_closed = candles[-3:]
 
     current_info = candle_details(current)
     previous_info = candle_details(previous)
@@ -215,7 +221,6 @@ def analyze_candlestick(candles):
             )
 
     # Three consecutive bullish or bearish closes
-    last_three_closed = candles[-4:-1]
 
     if all(
         candle["close"] > candle["open"]

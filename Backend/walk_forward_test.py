@@ -46,6 +46,22 @@ def moving_average(prices, end_index, window):
     return sum(values) / window
 
 
+def calculate_max_drawdown(equity_curve):
+    peak = equity_curve[0]
+    max_drawdown = 0.0
+
+    for equity in equity_curve:
+        if equity > peak:
+            peak = equity
+
+        drawdown = ((equity - peak) / peak) * 100
+
+        if drawdown < max_drawdown:
+            max_drawdown = drawdown
+
+    return max_drawdown
+
+
 def run_backtest(candles):
     closes = [candle["close"] for candle in candles]
 
@@ -59,6 +75,8 @@ def run_backtest(candles):
     trades = 0
     wins = 0
     losses = 0
+
+    equity_curve = [STARTING_BALANCE]
 
     for index in range(SLOW_WINDOW, len(candles)):
         candle = candles[index]
@@ -108,46 +126,50 @@ def run_backtest(candles):
 
             cash = 0.0
             in_position = True
-            continue
 
-        if not in_position:
-            continue
+        if in_position:
+            stop_price = entry_price * (1 - STOP_LOSS_PERCENT)
+            take_price = entry_price * (1 + TAKE_PROFIT_PERCENT)
 
-        stop_price = entry_price * (1 - STOP_LOSS_PERCENT)
-        take_price = entry_price * (1 + TAKE_PROFIT_PERCENT)
+            exit_price = None
 
-        exit_price = None
+            if candle["low"] <= stop_price:
+                exit_price = stop_price
 
-        if candle["low"] <= stop_price:
-            exit_price = stop_price
+            elif candle["high"] >= take_price:
+                exit_price = take_price
 
-        elif candle["high"] >= take_price:
-            exit_price = take_price
+            elif bearish_cross:
+                exit_price = current_price
 
-        elif bearish_cross:
-            exit_price = current_price
+            if exit_price is not None:
+                gross_value = btc * exit_price
+                sell_fee = gross_value * TRADING_FEE
+                cash = gross_value - sell_fee
 
-        if exit_price is None:
-            continue
+                trades += 1
 
-        gross_value = btc * exit_price
-        sell_fee = gross_value * TRADING_FEE
-        cash = gross_value - sell_fee
+                if cash > entry_value:
+                    wins += 1
+                else:
+                    losses += 1
 
-        trades += 1
+                btc = 0.0
+                in_position = False
+                entry_price = 0.0
+                entry_value = 0.0
 
-        if cash > entry_value:
-            wins += 1
+        if in_position:
+            current_equity = btc * current_price
         else:
-            losses += 1
+            current_equity = cash
 
-        btc = 0.0
-        in_position = False
-        entry_price = 0.0
-        entry_value = 0.0
+        equity_curve.append(current_equity)
+
+    final_price = closes[-1]
 
     if in_position:
-        gross_value = btc * closes[-1]
+        gross_value = btc * final_price
         sell_fee = gross_value * TRADING_FEE
         final_balance = gross_value - sell_fee
     else:
@@ -164,6 +186,23 @@ def run_backtest(candles):
         else 0.0
     )
 
+    max_drawdown = calculate_max_drawdown(equity_curve)
+
+    buy_and_hold_btc = (
+        STARTING_BALANCE * (1 - TRADING_FEE)
+    ) / closes[0]
+
+    buy_and_hold_final = (
+        buy_and_hold_btc
+        * closes[-1]
+        * (1 - TRADING_FEE)
+    )
+
+    buy_and_hold_return = (
+        (buy_and_hold_final - STARTING_BALANCE)
+        / STARTING_BALANCE
+    ) * 100
+
     return {
         "final_balance": final_balance,
         "return_percent": return_percent,
@@ -171,7 +210,25 @@ def run_backtest(candles):
         "wins": wins,
         "losses": losses,
         "win_rate": win_rate,
+        "max_drawdown": max_drawdown,
+        "buy_and_hold_return": buy_and_hold_return,
     }
+
+
+def print_result(title, candles, result):
+    print(title)
+    print("-" * len(title))
+    print(f"From: {candles[0]['time']}")
+    print(f"To:   {candles[-1]['time']}")
+    print(f"Final balance: ${result['final_balance']:.2f}")
+    print(f"Strategy return: {result['return_percent']:.2f}%")
+    print(f"Buy and hold: {result['buy_and_hold_return']:.2f}%")
+    print(f"Max drawdown: {result['max_drawdown']:.2f}%")
+    print(f"Trades: {result['trades']}")
+    print(f"Wins: {result['wins']}")
+    print(f"Losses: {result['losses']}")
+    print(f"Win rate: {result['win_rate']:.2f}%")
+    print()
 
 
 def main():
@@ -185,37 +242,34 @@ def main():
     training_result = run_backtest(training_data)
     testing_result = run_backtest(testing_data)
 
-    print("WALK-FORWARD TEST")
-    print("-----------------")
+    print("WALK-FORWARD TEST WITH RISK METRICS")
+    print("-----------------------------------")
     print(f"Total candles: {len(candles)}")
     print(f"Training candles: {len(training_data)}")
     print(f"Testing candles: {len(testing_data)}")
     print()
 
-    print("TRAINING PERIOD")
-    print("---------------")
-    print(f"From: {training_data[0]['time']}")
-    print(f"To:   {training_data[-1]['time']}")
-    print(f"Final balance: ${training_result['final_balance']:.2f}")
-    print(f"Return: {training_result['return_percent']:.2f}%")
-    print(f"Trades: {training_result['trades']}")
-    print(f"Win rate: {training_result['win_rate']:.2f}%")
-    print()
+    print_result(
+        "TRAINING PERIOD",
+        training_data,
+        training_result,
+    )
 
-    print("TESTING PERIOD")
-    print("--------------")
-    print(f"From: {testing_data[0]['time']}")
-    print(f"To:   {testing_data[-1]['time']}")
-    print(f"Final balance: ${testing_result['final_balance']:.2f}")
-    print(f"Return: {testing_result['return_percent']:.2f}%")
-    print(f"Trades: {testing_result['trades']}")
-    print(f"Win rate: {testing_result['win_rate']:.2f}%")
-    print()
+    print_result(
+        "TESTING PERIOD",
+        testing_data,
+        testing_result,
+    )
 
     if testing_result["return_percent"] > 0:
-        print("Result: The strategy remained profitable on unseen data.")
+        print("Result: Profitable on unseen data.")
     else:
-        print("Result: The strategy failed on unseen data.")
+        print("Result: Not profitable on unseen data.")
+
+    if testing_result["return_percent"] > testing_result["buy_and_hold_return"]:
+        print("The strategy outperformed buy and hold.")
+    else:
+        print("Buy and hold performed better.")
 
     print("Warning: This is still a simplified historical test.")
 

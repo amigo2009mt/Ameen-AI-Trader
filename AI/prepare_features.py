@@ -1,4 +1,5 @@
 import csv
+import math
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -40,18 +41,6 @@ def load_candles():
             }
         )
 
-    minimum_rows = max(
-        SMA_TREND,
-        RSI_WINDOW + 1,
-        ATR_WINDOW + 1,
-        VOLATILITY_WINDOW,
-        VOLUME_WINDOW,
-        24,
-    ) + TARGET_HOURS
-
-    if len(candles) < minimum_rows:
-        raise ValueError("Not enough candle data to create features.")
-
     return candles
 
 
@@ -61,12 +50,7 @@ def average(values):
 
 def standard_deviation(values):
     mean_value = average(values)
-
-    variance = sum(
-        (value - mean_value) ** 2
-        for value in values
-    ) / len(values)
-
+    variance = sum((value - mean_value) ** 2 for value in values) / len(values)
     return variance ** 0.5
 
 
@@ -74,19 +58,14 @@ def percentage_return(current_price, previous_price):
     if previous_price == 0:
         return 0.0
 
-    return (
-        (current_price - previous_price)
-        / previous_price
-    ) * 100
+    return ((current_price - previous_price) / previous_price) * 100
 
 
 def calculate_rsi(candles, index, window):
     gains = []
     losses = []
 
-    start_index = index - window + 1
-
-    for position in range(start_index, index + 1):
+    for position in range(index - window + 1, index + 1):
         current_close = candles[position]["close"]
         previous_close = candles[position - 1]["close"]
 
@@ -106,18 +85,13 @@ def calculate_rsi(candles, index, window):
         return 100.0
 
     relative_strength = average_gain / average_loss
-
-    return 100 - (
-        100 / (1 + relative_strength)
-    )
+    return 100 - (100 / (1 + relative_strength))
 
 
 def calculate_atr(candles, index, window):
     true_ranges = []
 
-    start_index = index - window + 1
-
-    for position in range(start_index, index + 1):
+    for position in range(index - window + 1, index + 1):
         high = candles[position]["high"]
         low = candles[position]["low"]
         previous_close = candles[position - 1]["close"]
@@ -153,42 +127,27 @@ def build_features(candles):
 
         sma_20_values = [
             candles[position]["close"]
-            for position in range(
-                index - SMA_SHORT + 1,
-                index + 1,
-            )
+            for position in range(index - SMA_SHORT + 1, index + 1)
         ]
 
         sma_50_values = [
             candles[position]["close"]
-            for position in range(
-                index - SMA_LONG + 1,
-                index + 1,
-            )
+            for position in range(index - SMA_LONG + 1, index + 1)
         ]
 
         sma_200_values = [
             candles[position]["close"]
-            for position in range(
-                index - SMA_TREND + 1,
-                index + 1,
-            )
+            for position in range(index - SMA_TREND + 1, index + 1)
         ]
 
         volatility_values = [
             candles[position]["close"]
-            for position in range(
-                index - VOLATILITY_WINDOW + 1,
-                index + 1,
-            )
+            for position in range(index - VOLATILITY_WINDOW + 1, index + 1)
         ]
 
         volume_values = [
             candles[position]["volume"]
-            for position in range(
-                index - VOLUME_WINDOW + 1,
-                index + 1,
-            )
+            for position in range(index - VOLUME_WINDOW + 1, index + 1)
         ]
 
         sma_20 = average(sma_20_values)
@@ -196,17 +155,15 @@ def build_features(candles):
         sma_200 = average(sma_200_values)
 
         volatility_percent = (
-            standard_deviation(volatility_values)
-            / average(volatility_values)
+            standard_deviation(volatility_values) / average(volatility_values)
         ) * 100
 
         average_volume = average(volume_values)
 
-        volume_ratio = (
-            candle["volume"] / average_volume
-            if average_volume != 0
-            else 0.0
-        )
+        if average_volume == 0:
+            volume_ratio = 0.0
+        else:
+            volume_ratio = candle["volume"] / average_volume
 
         previous_volume_6h = candles[index - 6]["volume"]
 
@@ -215,46 +172,26 @@ def build_features(candles):
             previous_volume_6h,
         )
 
-        candle_range_percent = (
-            (candle["high"] - candle["low"])
-            / candle["open"]
-        ) * 100
+        candle_range_percent = ((candle["high"] - candle["low"]) / candle["open"]) * 100
 
-        candle_body_percent = (
-            (candle["close"] - candle["open"])
-            / candle["open"]
-        ) * 100
+        candle_body_percent = ((candle["close"] - candle["open"]) / candle["open"]) * 100
 
-        rsi_14 = calculate_rsi(
-            candles,
-            index,
-            RSI_WINDOW,
-        )
+        rsi_14 = calculate_rsi(candles, index, RSI_WINDOW)
 
-        atr_14 = calculate_atr(
-            candles,
-            index,
-            ATR_WINDOW,
-        )
+        atr_14 = calculate_atr(candles, index, ATR_WINDOW)
+        atr_14_percent = (atr_14 / close_price) * 100
 
-        atr_14_percent = (
-            atr_14 / close_price
-        ) * 100
-
-        future_close = candles[
-            index + TARGET_HOURS
-        ]["close"]
+        future_close = candles[index + TARGET_HOURS]["close"]
 
         future_return = percentage_return(
             future_close,
             close_price,
         )
 
-        target_up = (
-            1
-            if future_return >= TARGET_THRESHOLD * 100
-            else 0
-        )
+        if future_return >= TARGET_THRESHOLD * 100:
+            target_up = 1
+        else:
+            target_up = 0
 
         feature_rows.append(
             {
@@ -265,26 +202,11 @@ def build_features(candles):
                 "sma_200": sma_200,
                 "sma_20_50_ratio": sma_20 / sma_50,
                 "price_to_sma_200_ratio": close_price / sma_200,
-                "return_1h_percent": percentage_return(
-                    close_price,
-                    candles[index - 1]["close"],
-                ),
-                "return_3h_percent": percentage_return(
-                    close_price,
-                    candles[index - 3]["close"],
-                ),
-                "return_6h_percent": percentage_return(
-                    close_price,
-                    candles[index - 6]["close"],
-                ),
-                "return_12h_percent": percentage_return(
-                    close_price,
-                    candles[index - 12]["close"],
-                ),
-                "return_24h_percent": percentage_return(
-                    close_price,
-                    candles[index - 24]["close"],
-                ),
+                "return_1h_percent": percentage_return(close_price, candles[index - 1]["close"]),
+                "return_3h_percent": percentage_return(close_price, candles[index - 3]["close"]),
+                "return_6h_percent": percentage_return(close_price, candles[index - 6]["close"]),
+                "return_12h_percent": percentage_return(close_price, candles[index - 12]["close"]),
+                "return_24h_percent": percentage_return(close_price, candles[index - 24]["close"]),
                 "rsi_14": rsi_14,
                 "atr_14_percent": atr_14_percent,
                 "volatility_24h_percent": volatility_percent,
@@ -292,7 +214,7 @@ def build_features(candles):
                 "volume_change_6h_percent": volume_change_6h_percent,
                 "candle_range_percent": candle_range_percent,
                 "candle_body_percent": candle_body_percent,
-                "trades": candle["trades"],
+                "trades_log": math.log1p(candle["trades"]),
                 "future_return_6h_percent": future_return,
                 "target_up_1pct_6h": target_up,
             }
@@ -302,10 +224,7 @@ def build_features(candles):
 
 
 def save_features(feature_rows):
-    OUTPUT_FILE.parent.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
 
     fieldnames = [
         "time",
@@ -327,41 +246,24 @@ def save_features(feature_rows):
         "volume_change_6h_percent",
         "candle_range_percent",
         "candle_body_percent",
-        "trades",
+        "trades_log",
         "future_return_6h_percent",
         "target_up_1pct_6h",
     ]
 
-    with OUTPUT_FILE.open(
-        "w",
-        newline="",
-        encoding="utf-8",
-    ) as file:
-        writer = csv.DictWriter(
-            file,
-            fieldnames=fieldnames,
-        )
-
+    with OUTPUT_FILE.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(feature_rows)
 
 
 def print_summary(feature_rows):
-    positive_targets = sum(
-        row["target_up_1pct_6h"]
-        for row in feature_rows
-    )
+    positive_targets = sum(row["target_up_1pct_6h"] for row in feature_rows)
+    negative_targets = len(feature_rows) - positive_targets
+    positive_rate = (positive_targets / len(feature_rows)) * 100
 
-    negative_targets = (
-        len(feature_rows) - positive_targets
-    )
-
-    positive_rate = (
-        positive_targets / len(feature_rows)
-    ) * 100
-
-    print("ADVANCED ML FEATURE PREPARATION")
-    print("-------------------------------")
+    print("STABLE ML FEATURE PREPARATION")
+    print("-----------------------------")
     print(f"Feature rows created: {len(feature_rows)}")
     print(f"Positive targets: {positive_targets}")
     print(f"Negative targets: {negative_targets}")

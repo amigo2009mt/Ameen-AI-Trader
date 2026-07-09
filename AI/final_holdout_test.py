@@ -35,7 +35,7 @@ FEATURE_COLUMNS = [
     "volume_change_6h_percent",
     "candle_range_percent",
     "candle_body_percent",
-    "trades",
+    "trades_log",
 ]
 
 THRESHOLDS = [

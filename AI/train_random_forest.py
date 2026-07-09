@@ -23,10 +23,18 @@ TRAIN_RATIO = 0.70
 TARGET_COLUMN = "target_up_1pct_6h"
 
 FEATURE_COLUMNS = [
-    "sma_ratio",
-    "momentum_6h_percent",
+    "sma_20_50_ratio",
+    "price_to_sma_200_ratio",
+    "return_1h_percent",
+    "return_3h_percent",
+    "return_6h_percent",
+    "return_12h_percent",
+    "return_24h_percent",
+    "rsi_14",
+    "atr_14_percent",
     "volatility_24h_percent",
     "volume_ratio_24h",
+    "volume_change_6h_percent",
     "candle_range_percent",
     "candle_body_percent",
     "trades",

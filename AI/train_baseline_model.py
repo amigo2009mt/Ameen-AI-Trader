@@ -25,10 +25,18 @@ TRAIN_RATIO = 0.70
 TARGET_COLUMN = "target_up_1pct_6h"
 
 FEATURE_COLUMNS = [
-    "sma_ratio",
-    "momentum_6h_percent",
+    "sma_20_50_ratio",
+    "price_to_sma_200_ratio",
+    "return_1h_percent",
+    "return_3h_percent",
+    "return_6h_percent",
+    "return_12h_percent",
+    "return_24h_percent",
+    "rsi_14",
+    "atr_14_percent",
     "volatility_24h_percent",
     "volume_ratio_24h",
+    "volume_change_6h_percent",
     "candle_range_percent",
     "candle_body_percent",
     "trades",
@@ -50,10 +58,10 @@ def load_dataset():
     timestamps = []
 
     for row in rows:
-        feature_row = [
-            float(row[column])
-            for column in FEATURE_COLUMNS
-        ]
+        feature_row = []
+
+        for column in FEATURE_COLUMNS:
+            feature_row.append(float(row[column]))
 
         features.append(feature_row)
         targets.append(int(row[TARGET_COLUMN]))
@@ -73,7 +81,7 @@ def create_model():
                 "classifier",
                 LogisticRegression(
                     class_weight="balanced",
-                    max_iter=2000,
+                    max_iter=3000,
                     random_state=42,
                 ),
             ),
@@ -109,6 +117,9 @@ def main():
 
     test_times = timestamps[split_index:]
 
+    if not x_train or not x_test:
+        raise ValueError("Training or testing data is empty.")
+
     if len(set(y_train)) < 2:
         raise ValueError(
             "Training data must contain both target classes."
@@ -120,24 +131,34 @@ def main():
     predictions = model.predict(x_test)
     probabilities = model.predict_proba(x_test)[:, 1]
 
-    accuracy = accuracy_score(y_test, predictions)
+    accuracy = accuracy_score(
+        y_test,
+        predictions,
+    )
+
     precision = precision_score(
         y_test,
         predictions,
         zero_division=0,
     )
+
     recall = recall_score(
         y_test,
         predictions,
         zero_division=0,
     )
+
     f1 = f1_score(
         y_test,
         predictions,
         zero_division=0,
     )
 
-    roc_auc = roc_auc_score(y_test, probabilities)
+    roc_auc = roc_auc_score(
+        y_test,
+        probabilities,
+    )
+
     average_precision = average_precision_score(
         y_test,
         probabilities,
@@ -164,16 +185,18 @@ def main():
             "model": model,
             "feature_columns": FEATURE_COLUMNS,
             "target_column": TARGET_COLUMN,
+            "train_ratio": TRAIN_RATIO,
         },
         MODEL_FILE,
     )
 
-    print("BTC BASELINE ML MODEL")
-    print("=====================")
+    print("BTC ADVANCED LOGISTIC REGRESSION")
+    print("================================")
     print()
     print(f"Total rows: {len(features)}")
     print(f"Training rows: {len(x_train)}")
     print(f"Testing rows: {len(x_test)}")
+    print(f"Features used: {len(FEATURE_COLUMNS)}")
     print(f"Testing from: {test_times[0]}")
     print(f"Testing to:   {test_times[-1]}")
     print()
@@ -208,8 +231,8 @@ def main():
     print(f"Model saved to: {MODEL_FILE}")
     print()
     print(
-        "Important: This is a baseline model, "
-        "not a live trading system."
+        "Compare these results with the previous baseline: "
+        "F1 22.22%, ROC AUC 0.6155, PR AUC 0.1773."
     )
 
 
@@ -221,5 +244,6 @@ if __name__ == "__main__":
         FileNotFoundError,
         ValueError,
         KeyError,
+        ZeroDivisionError,
     ) as error:
         print(f"Model training error: {error}")

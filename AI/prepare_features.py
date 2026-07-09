@@ -7,8 +7,13 @@ OUTPUT_FILE = PROJECT_ROOT / "Data" / "btc_ml_features.csv"
 
 SMA_SHORT = 20
 SMA_LONG = 50
-MOMENTUM_WINDOW = 6
+SMA_TREND = 200
+
+RSI_WINDOW = 14
+ATR_WINDOW = 14
 VOLATILITY_WINDOW = 24
+VOLUME_WINDOW = 24
+
 TARGET_HOURS = 6
 TARGET_THRESHOLD = 0.01
 
@@ -36,9 +41,12 @@ def load_candles():
         )
 
     minimum_rows = max(
-        SMA_LONG,
-        MOMENTUM_WINDOW,
+        SMA_TREND,
+        RSI_WINDOW + 1,
+        ATR_WINDOW + 1,
         VOLATILITY_WINDOW,
+        VOLUME_WINDOW,
+        24,
     ) + TARGET_HOURS
 
     if len(candles) < minimum_rows:
@@ -51,7 +59,7 @@ def average(values):
     return sum(values) / len(values)
 
 
-def calculate_standard_deviation(values):
+def standard_deviation(values):
     mean_value = average(values)
 
     variance = sum(
@@ -62,13 +70,79 @@ def calculate_standard_deviation(values):
     return variance ** 0.5
 
 
+def percentage_return(current_price, previous_price):
+    if previous_price == 0:
+        return 0.0
+
+    return (
+        (current_price - previous_price)
+        / previous_price
+    ) * 100
+
+
+def calculate_rsi(candles, index, window):
+    gains = []
+    losses = []
+
+    start_index = index - window + 1
+
+    for position in range(start_index, index + 1):
+        current_close = candles[position]["close"]
+        previous_close = candles[position - 1]["close"]
+
+        change = current_close - previous_close
+
+        if change > 0:
+            gains.append(change)
+            losses.append(0.0)
+        else:
+            gains.append(0.0)
+            losses.append(abs(change))
+
+    average_gain = average(gains)
+    average_loss = average(losses)
+
+    if average_loss == 0:
+        return 100.0
+
+    relative_strength = average_gain / average_loss
+
+    return 100 - (
+        100 / (1 + relative_strength)
+    )
+
+
+def calculate_atr(candles, index, window):
+    true_ranges = []
+
+    start_index = index - window + 1
+
+    for position in range(start_index, index + 1):
+        high = candles[position]["high"]
+        low = candles[position]["low"]
+        previous_close = candles[position - 1]["close"]
+
+        true_range = max(
+            high - low,
+            abs(high - previous_close),
+            abs(low - previous_close),
+        )
+
+        true_ranges.append(true_range)
+
+    return average(true_ranges)
+
+
 def build_features(candles):
     feature_rows = []
 
     start_index = max(
-        SMA_LONG,
-        MOMENTUM_WINDOW,
+        SMA_TREND,
+        RSI_WINDOW + 1,
+        ATR_WINDOW + 1,
         VOLATILITY_WINDOW,
+        VOLUME_WINDOW,
+        24,
     )
 
     end_index = len(candles) - TARGET_HOURS
@@ -77,7 +151,7 @@ def build_features(candles):
         candle = candles[index]
         close_price = candle["close"]
 
-        short_closes = [
+        sma_20_values = [
             candles[position]["close"]
             for position in range(
                 index - SMA_SHORT + 1,
@@ -85,7 +159,7 @@ def build_features(candles):
             )
         ]
 
-        long_closes = [
+        sma_50_values = [
             candles[position]["close"]
             for position in range(
                 index - SMA_LONG + 1,
@@ -93,7 +167,15 @@ def build_features(candles):
             )
         ]
 
-        volatility_closes = [
+        sma_200_values = [
+            candles[position]["close"]
+            for position in range(
+                index - SMA_TREND + 1,
+                index + 1,
+            )
+        ]
+
+        volatility_values = [
             candles[position]["close"]
             for position in range(
                 index - VOLATILITY_WINDOW + 1,
@@ -104,68 +186,114 @@ def build_features(candles):
         volume_values = [
             candles[position]["volume"]
             for position in range(
-                index - VOLATILITY_WINDOW + 1,
+                index - VOLUME_WINDOW + 1,
                 index + 1,
             )
         ]
 
-        sma_short = average(short_closes)
-        sma_long = average(long_closes)
-
-        previous_momentum_price = candles[
-            index - MOMENTUM_WINDOW
-        ]["close"]
-
-        momentum_percent = (
-            (close_price - previous_momentum_price)
-            / previous_momentum_price
-        ) * 100
+        sma_20 = average(sma_20_values)
+        sma_50 = average(sma_50_values)
+        sma_200 = average(sma_200_values)
 
         volatility_percent = (
-            calculate_standard_deviation(volatility_closes)
-            / average(volatility_closes)
+            standard_deviation(volatility_values)
+            / average(volatility_values)
         ) * 100
 
         average_volume = average(volume_values)
 
-        if average_volume == 0:
-            volume_ratio = 0.0
-        else:
-            volume_ratio = candle["volume"] / average_volume
+        volume_ratio = (
+            candle["volume"] / average_volume
+            if average_volume != 0
+            else 0.0
+        )
+
+        previous_volume_6h = candles[index - 6]["volume"]
+
+        volume_change_6h_percent = percentage_return(
+            candle["volume"],
+            previous_volume_6h,
+        )
 
         candle_range_percent = (
             (candle["high"] - candle["low"])
             / candle["open"]
         ) * 100
 
-        body_percent = (
+        candle_body_percent = (
             (candle["close"] - candle["open"])
             / candle["open"]
         ) * 100
 
-        future_close = candles[index + TARGET_HOURS]["close"]
-
-        future_return = (
-            (future_close - close_price)
-            / close_price
+        rsi_14 = calculate_rsi(
+            candles,
+            index,
+            RSI_WINDOW,
         )
 
-        target_up = 1 if future_return >= TARGET_THRESHOLD else 0
+        atr_14 = calculate_atr(
+            candles,
+            index,
+            ATR_WINDOW,
+        )
+
+        atr_14_percent = (
+            atr_14 / close_price
+        ) * 100
+
+        future_close = candles[
+            index + TARGET_HOURS
+        ]["close"]
+
+        future_return = percentage_return(
+            future_close,
+            close_price,
+        )
+
+        target_up = (
+            1
+            if future_return >= TARGET_THRESHOLD * 100
+            else 0
+        )
 
         feature_rows.append(
             {
                 "time": candle["time"],
                 "close": close_price,
-                "sma_20": sma_short,
-                "sma_50": sma_long,
-                "sma_ratio": sma_short / sma_long,
-                "momentum_6h_percent": momentum_percent,
+                "sma_20": sma_20,
+                "sma_50": sma_50,
+                "sma_200": sma_200,
+                "sma_20_50_ratio": sma_20 / sma_50,
+                "price_to_sma_200_ratio": close_price / sma_200,
+                "return_1h_percent": percentage_return(
+                    close_price,
+                    candles[index - 1]["close"],
+                ),
+                "return_3h_percent": percentage_return(
+                    close_price,
+                    candles[index - 3]["close"],
+                ),
+                "return_6h_percent": percentage_return(
+                    close_price,
+                    candles[index - 6]["close"],
+                ),
+                "return_12h_percent": percentage_return(
+                    close_price,
+                    candles[index - 12]["close"],
+                ),
+                "return_24h_percent": percentage_return(
+                    close_price,
+                    candles[index - 24]["close"],
+                ),
+                "rsi_14": rsi_14,
+                "atr_14_percent": atr_14_percent,
                 "volatility_24h_percent": volatility_percent,
                 "volume_ratio_24h": volume_ratio,
+                "volume_change_6h_percent": volume_change_6h_percent,
                 "candle_range_percent": candle_range_percent,
-                "candle_body_percent": body_percent,
+                "candle_body_percent": candle_body_percent,
                 "trades": candle["trades"],
-                "future_return_6h_percent": future_return * 100,
+                "future_return_6h_percent": future_return,
                 "target_up_1pct_6h": target_up,
             }
         )
@@ -174,17 +302,29 @@ def build_features(candles):
 
 
 def save_features(feature_rows):
-    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_FILE.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
     fieldnames = [
         "time",
         "close",
         "sma_20",
         "sma_50",
-        "sma_ratio",
-        "momentum_6h_percent",
+        "sma_200",
+        "sma_20_50_ratio",
+        "price_to_sma_200_ratio",
+        "return_1h_percent",
+        "return_3h_percent",
+        "return_6h_percent",
+        "return_12h_percent",
+        "return_24h_percent",
+        "rsi_14",
+        "atr_14_percent",
         "volatility_24h_percent",
         "volume_ratio_24h",
+        "volume_change_6h_percent",
         "candle_range_percent",
         "candle_body_percent",
         "trades",
@@ -212,18 +352,20 @@ def print_summary(feature_rows):
         for row in feature_rows
     )
 
-    negative_targets = len(feature_rows) - positive_targets
+    negative_targets = (
+        len(feature_rows) - positive_targets
+    )
 
-    positive_percent = (
+    positive_rate = (
         positive_targets / len(feature_rows)
     ) * 100
 
-    print("ML FEATURE PREPARATION")
-    print("----------------------")
+    print("ADVANCED ML FEATURE PREPARATION")
+    print("-------------------------------")
     print(f"Feature rows created: {len(feature_rows)}")
     print(f"Positive targets: {positive_targets}")
     print(f"Negative targets: {negative_targets}")
-    print(f"Positive target rate: {positive_percent:.2f}%")
+    print(f"Positive target rate: {positive_rate:.2f}%")
     print(f"Saved to: {OUTPUT_FILE}")
 
 
@@ -234,5 +376,10 @@ if __name__ == "__main__":
         save_features(features)
         print_summary(features)
 
-    except (FileNotFoundError, ValueError, KeyError) as error:
+    except (
+        FileNotFoundError,
+        ValueError,
+        KeyError,
+        ZeroDivisionError,
+    ) as error:
         print(f"Feature preparation error: {error}")

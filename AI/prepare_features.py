@@ -171,6 +171,10 @@ def build_features(candles):
             candle["volume"],
             previous_volume_6h,
         )
+        volume_change_6h_percent = max(
+    -300.0,
+    min(300.0, volume_change_6h_percent),
+)
 
         candle_range_percent = ((candle["high"] - candle["low"]) / candle["open"]) * 100
 

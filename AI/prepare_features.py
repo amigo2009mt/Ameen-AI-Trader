@@ -15,7 +15,7 @@ ATR_WINDOW = 14
 VOLATILITY_WINDOW = 24
 VOLUME_WINDOW = 24
 
-TARGET_HOURS = 6
+TARGET_HOURS = 24
 TARGET_THRESHOLD = 0.01
 
 
@@ -219,8 +219,8 @@ def build_features(candles):
                 "candle_range_percent": candle_range_percent,
                 "candle_body_percent": candle_body_percent,
                 "trades_log": math.log1p(candle["trades"]),
-                "future_return_6h_percent": future_return,
-                "target_up_1pct_6h": target_up,
+                "future_return_24h_percent": future_return,
+                "target_up_1pct_24h": target_up,
             }
         )
 
@@ -251,8 +251,8 @@ def save_features(feature_rows):
         "candle_range_percent",
         "candle_body_percent",
         "trades_log",
-        "future_return_6h_percent",
-        "target_up_1pct_6h",
+        "future_return_24h_percent",
+        "target_up_1pct_24h",
     ]
 
     with OUTPUT_FILE.open("w", newline="", encoding="utf-8") as file:
@@ -262,7 +262,10 @@ def save_features(feature_rows):
 
 
 def print_summary(feature_rows):
-    positive_targets = sum(row["target_up_1pct_6h"] for row in feature_rows)
+    positive_targets = sum(
+    row["target_up_1pct_24h"]
+    for row in feature_rows
+)
     negative_targets = len(feature_rows) - positive_targets
     positive_rate = (positive_targets / len(feature_rows)) * 100
 

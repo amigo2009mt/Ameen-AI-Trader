@@ -4,24 +4,25 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CSV_FILE = PROJECT_ROOT / "Data" / "btc_prices.csv"
 
+WINDOW_SIZE = 5
 BUY_THRESHOLD = 0.05
 SELL_THRESHOLD = -0.05
 
 
-def load_last_two_prices() -> tuple[float, float]:
+def load_recent_prices() -> list[float]:
     if not CSV_FILE.exists():
         raise FileNotFoundError("Price history file does not exist yet.")
 
     with CSV_FILE.open("r", encoding="utf-8") as file:
         rows = list(csv.DictReader(file))
 
-    if len(rows) < 2:
-        raise ValueError("At least two price records are required.")
+    if len(rows) < WINDOW_SIZE:
+        raise ValueError(
+            f"At least {WINDOW_SIZE} price records are required. "
+            f"Current records: {len(rows)}"
+        )
 
-    previous_price = float(rows[-2]["price_usdt"])
-    current_price = float(rows[-1]["price_usdt"])
-
-    return previous_price, current_price
+    return [float(row["price_usdt"]) for row in rows[-WINDOW_SIZE:]]
 
 
 def make_decision(change_percent: float) -> str:
@@ -32,30 +33,35 @@ def make_decision(change_percent: float) -> str:
     return "WAIT"
 
 
-def analyze_change(previous_price: float, current_price: float) -> None:
-    change = current_price - previous_price
-    change_percent = (change / previous_price) * 100
+def analyze_prices(prices: list[float]) -> None:
+    current_price = prices[-1]
+    average_price = sum(prices) / len(prices)
+
+    difference = current_price - average_price
+    change_percent = (difference / average_price) * 100
+
+    if difference > 0:
+        direction = "ABOVE AVERAGE"
+    elif difference < 0:
+        direction = "BELOW AVERAGE"
+    else:
+        direction = "AT AVERAGE"
+
     decision = make_decision(change_percent)
 
-    if change > 0:
-        direction = "UP"
-    elif change < 0:
-        direction = "DOWN"
-    else:
-        direction = "UNCHANGED"
-
-    print(f"Previous price: ${previous_price:,.2f}")
-    print(f"Current price:  ${current_price:,.2f}")
-    print(f"Direction: {direction}")
-    print(f"Change: {change_percent:.4f}%")
+    print(f"Recent prices: {prices}")
+    print(f"5-price average: ${average_price:,.2f}")
+    print(f"Current price:   ${current_price:,.2f}")
+    print(f"Position: {direction}")
+    print(f"Difference: {change_percent:.4f}%")
     print(f"Experimental decision: {decision}")
     print("Warning: This is a basic test, not financial advice.")
 
 
 if __name__ == "__main__":
     try:
-        previous, current = load_last_two_prices()
-        analyze_change(previous, current)
+        recent_prices = load_recent_prices()
+        analyze_prices(recent_prices)
 
     except (FileNotFoundError, ValueError, KeyError) as error:
         print(f"Analysis error: {error}")

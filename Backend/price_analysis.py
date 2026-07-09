@@ -25,11 +25,36 @@ def load_recent_prices() -> list[float]:
     return [float(row["price_usdt"]) for row in rows[-WINDOW_SIZE:]]
 
 
-def make_decision(change_percent: float) -> str:
-    if change_percent >= BUY_THRESHOLD:
+def count_movements(prices: list[float]) -> tuple[int, int, int]:
+    upward_moves = 0
+    downward_moves = 0
+    unchanged_moves = 0
+
+    for previous, current in zip(prices, prices[1:]):
+        if current > previous:
+            upward_moves += 1
+        elif current < previous:
+            downward_moves += 1
+        else:
+            unchanged_moves += 1
+
+    return upward_moves, downward_moves, unchanged_moves
+
+
+def make_decision(
+    change_percent: float,
+    upward_moves: int,
+    downward_moves: int
+) -> str:
+    bullish_trend = upward_moves >= 3
+    bearish_trend = downward_moves >= 3
+
+    if change_percent >= BUY_THRESHOLD and bullish_trend:
         return "BUY"
-    if change_percent <= SELL_THRESHOLD:
+
+    if change_percent <= SELL_THRESHOLD and bearish_trend:
         return "SELL"
+
     return "WAIT"
 
 
@@ -40,20 +65,37 @@ def analyze_prices(prices: list[float]) -> None:
     difference = current_price - average_price
     change_percent = (difference / average_price) * 100
 
-    if difference > 0:
-        direction = "ABOVE AVERAGE"
-    elif difference < 0:
-        direction = "BELOW AVERAGE"
-    else:
-        direction = "AT AVERAGE"
+    upward_moves, downward_moves, unchanged_moves = count_movements(prices)
 
-    decision = make_decision(change_percent)
+    if difference > 0:
+        position = "ABOVE AVERAGE"
+    elif difference < 0:
+        position = "BELOW AVERAGE"
+    else:
+        position = "AT AVERAGE"
+
+    if upward_moves > downward_moves:
+        trend = "BULLISH"
+    elif downward_moves > upward_moves:
+        trend = "BEARISH"
+    else:
+        trend = "MIXED"
+
+    decision = make_decision(
+        change_percent,
+        upward_moves,
+        downward_moves
+    )
 
     print(f"Recent prices: {prices}")
     print(f"5-price average: ${average_price:,.2f}")
     print(f"Current price:   ${current_price:,.2f}")
-    print(f"Position: {direction}")
+    print(f"Position: {position}")
     print(f"Difference: {change_percent:.4f}%")
+    print(f"Upward moves: {upward_moves}")
+    print(f"Downward moves: {downward_moves}")
+    print(f"Unchanged moves: {unchanged_moves}")
+    print(f"Short trend: {trend}")
     print(f"Experimental decision: {decision}")
     print("Warning: This is a basic test, not financial advice.")
 

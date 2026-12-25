@@ -1,0 +1,57 @@
+{
+    "generated_at_utc": "2026-07-09T18:42:39.738692Z",
+    "data_rows": 51839,
+    "split": {
+        "train_end_index": 25919,
+        "validation_end_index": 38879,
+        "test_start_index": 38879
+    },
+    "candidates_tested": 128,
+    "selection_objective": -1000000.0,
+    "selected_parameters": {
+        "side_mode": "SHORT_ONLY",
+        "entry_mode": "BREAKOUT",
+        "adx_min": 22.0,
+        "breakout_period": 36,
+        "volume_ratio_min": 1.15,
+        "cooldown_bars": 12,
+        "stop_atr": 1.2,
+        "target_atr": 2.0
+    },
+    "train": {
+        "section": "TRAIN",
+        "initial_capital": 10000.0,
+        "final_capital": 9987.35,
+        "return_percent": -0.1265,
+        "trades": 6,
+        "win_rate_percent": 33.33,
+        "profit_factor": 0.7512,
+        "max_drawdown_percent": 0.2859,
+        "fees": 23.97
+    },
+    "validation": {
+        "section": "VALIDATION",
+        "initial_capital": 10000.0,
+        "final_capital": 9992.51,
+        "return_percent": -0.0749,
+        "trades": 1,
+        "win_rate_percent": 0.0,
+        "profit_factor": 0.0,
+        "max_drawdown_percent": 0.0749,
+        "fees": 4.0
+    },
+    "final_test": {
+        "section": "FINAL_TEST",
+        "initial_capital": 10000.0,
+        "final_capital": 9993.55,
+        "return_percent": -0.0645,
+        "trades": 2,
+        "win_rate_percent": 50.0,
+        "profit_factor": 0.2378,
+        "max_drawdown_percent": 0.0846,
+        "fees": 8.0
+    },
+    "final_test_buy_and_hold_percent": -18.3373,
+    "verdict": "RESEARCH_ONLY",
+    "important_note": "The final test was not used to select parameters. Do not change the rules based only on the final-test result."
+}

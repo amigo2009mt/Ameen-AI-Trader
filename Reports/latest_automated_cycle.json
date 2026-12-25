@@ -1,0 +1,258 @@
+{
+    "run_id": 2,
+    "generated_at_utc": "2026-07-09T18:06:48.558093+00:00",
+    "agent_results": [
+        {
+            "agent": "trend",
+            "signal": "SELL",
+            "score": -0.65,
+            "confidence": 65.0,
+            "reasons": [
+                "SMA 20 is below SMA 50",
+                "Price is near SMA 200",
+                "Six-hour momentum is negative",
+                "Twenty-four-hour momentum is negative"
+            ]
+        },
+        {
+            "agent": "rsi",
+            "signal": "WAIT",
+            "score": 0.3,
+            "confidence": 30.0,
+            "rsi": 37.34,
+            "reasons": [
+                "RSI is weak but not fully oversold"
+            ]
+        },
+        {
+            "agent": "volume",
+            "signal": "WAIT",
+            "score": -0.1,
+            "confidence": 10.0,
+            "volume_ratio_24h": 0.648,
+            "volume_change_6h_percent": -10.1,
+            "reasons": [
+                "Trading volume is very weak",
+                "Falling price is supported by volume",
+                "Volume change is moderate"
+            ]
+        },
+        {
+            "agent": "macd",
+            "signal": "BUY",
+            "score": 1.0,
+            "confidence": 100.0,
+            "macd_percent": 0.21004,
+            "signal_line_percent": 0.12801,
+            "histogram_percent": 0.08203,
+            "reasons": [
+                "MACD is above the signal line",
+                "MACD is above the zero line",
+                "MACD momentum is improving"
+            ]
+        },
+        {
+            "agent": "support_resistance",
+            "signal": "WAIT",
+            "score": 0.0,
+            "confidence": 0.0,
+            "current_price": 63142.79,
+            "support": 62542.69,
+            "support_touches": 10,
+            "support_distance_percent": 0.95,
+            "resistance": 63461.99,
+            "resistance_touches": 1,
+            "resistance_distance_percent": 0.506,
+            "atr": 427.66,
+            "reasons": [
+                "Nearest support is not close enough for a buy signal",
+                "Nearest resistance is not close enough for a sell signal"
+            ]
+        },
+        {
+            "agent": "volatility",
+            "risk_level": "ELEVATED",
+            "trade_allowed": true,
+            "position_size_multiplier": 0.65,
+            "risk_score": -0.4,
+            "atr_14_percent": 0.6773,
+            "atr_percentile": 60.83,
+            "hourly_volatility_24h": 0.3387,
+            "reasons": [
+                "Volatility is moderately above normal",
+                "Use a reduced position size"
+            ]
+        },
+        {
+            "agent": "breakout",
+            "signal": "WAIT",
+            "score": 0.0,
+            "confidence": 0.0,
+            "breakout_type": "NONE",
+            "current_price": 63142.79,
+            "recent_resistance": 64232.0,
+            "recent_support": 61544.56,
+            "range_width_percent": 4.256,
+            "volume_ratio": 1.058,
+            "atr": 427.66,
+            "reasons": [
+                "No confirmed breakout from the recent range"
+            ]
+        },
+        {
+            "agent": "candlestick",
+            "signal": "WAIT",
+            "score": -0.25,
+            "confidence": 25.0,
+            "analyzed_candle_time": null,
+            "open": 62868.06,
+            "high": 62996.0,
+            "low": 62559.59,
+            "close": 62700.01,
+            "body_ratio": 0.3851,
+            "patterns": [
+                "THREE_BEARISH_CANDLES"
+            ],
+            "reasons": [
+                "Three consecutive closed candles are bearish"
+            ]
+        },
+        {
+            "agent": "market_regime",
+            "regime": "TRANSITION",
+            "trend_bias": "BEARISH",
+            "strategy_preference": "CAUTIOUS",
+            "confidence": 24.55,
+            "return_72h_percent": -1.396,
+            "hourly_trend_slope_percent": -0.03637,
+            "trend_r_squared": 0.4674,
+            "choppiness_index": 51.18,
+            "recommended_weights": {
+                "trend": 0.8,
+                "macd": 0.8,
+                "breakout": 0.75,
+                "rsi": 0.9,
+                "support_resistance": 1.0
+            },
+            "reasons": [
+                "The market is transitioning between regimes",
+                "Final decisions should require stronger agreement"
+            ]
+        },
+        {
+            "agent": "risk",
+            "risk_level": "NORMAL",
+            "trade_allowed": true,
+            "paper_account_usd": 10000.0,
+            "default_risk_per_trade_percent": 0.5,
+            "recommended_risk_per_trade_percent": 0.5,
+            "max_position_percent": 20.0,
+            "current_price": 62700.01,
+            "atr_14": 415.94,
+            "atr_14_percent": 0.6634,
+            "recent_support": 61544.56,
+            "recent_resistance": 64700.0,
+            "long_plan": {
+                "entry_price": 62700.01,
+                "stop_loss": 61440.58,
+                "take_profit": 65218.88,
+                "stop_distance_percent": 2.009,
+                "position_size_btc": 0.031898,
+                "position_value_usd": 2000.0,
+                "maximum_loss_usd": 40.17,
+                "risk_reward_ratio": 2.0
+            },
+            "short_plan": {
+                "entry_price": 62700.01,
+                "stop_loss": 63323.92,
+                "take_profit": 61452.19,
+                "stop_distance_percent": 0.995,
+                "position_size_btc": 0.031898,
+                "position_value_usd": 2000.0,
+                "maximum_loss_usd": 19.9,
+                "risk_reward_ratio": 2.0
+            },
+            "reasons": [
+                "Market risk is within the normal range",
+                "Long stop considers recent support"
+            ]
+        }
+    ],
+    "judge_decision": {
+        "agent": "judge",
+        "final_signal": "WAIT",
+        "confidence": 1.94,
+        "final_score": 0.032,
+        "required_threshold": 0.28,
+        "directional_agreement_percent": 60.61,
+        "market_regime": "TRANSITION",
+        "risk_level": "NORMAL",
+        "volatility_level": "ELEVATED",
+        "trade_allowed": false,
+        "trade_plan": null,
+        "buy_weight": 0.8,
+        "sell_weight": 0.52,
+        "wait_weight": 4.65,
+        "contributions": [
+            {
+                "agent": "macd",
+                "signal": "BUY",
+                "score": 1.0,
+                "weight": 0.8,
+                "contribution": 0.8
+            },
+            {
+                "agent": "support_resistance",
+                "signal": "WAIT",
+                "score": 0.0,
+                "weight": 1.0,
+                "contribution": 0.0
+            },
+            {
+                "agent": "volume",
+                "signal": "WAIT",
+                "score": -0.1,
+                "weight": 1.0,
+                "contribution": -0.1
+            },
+            {
+                "agent": "trend",
+                "signal": "SELL",
+                "score": -0.65,
+                "weight": 0.8,
+                "contribution": -0.52
+            },
+            {
+                "agent": "breakout",
+                "signal": "WAIT",
+                "score": 0.0,
+                "weight": 0.75,
+                "contribution": 0.0
+            },
+            {
+                "agent": "candlestick",
+                "signal": "WAIT",
+                "score": -0.25,
+                "weight": 1.0,
+                "contribution": -0.25
+            },
+            {
+                "agent": "rsi",
+                "signal": "WAIT",
+                "score": 0.3,
+                "weight": 0.9,
+                "contribution": 0.27
+            }
+        ],
+        "reasons": [
+            "Weighted score is not strong enough for a trade",
+            "Market regime is transitional, so stronger agreement is required"
+        ]
+    },
+    "policy": {
+        "policy_action": "WAIT",
+        "policy_allowed": false,
+        "reason": "The judge did not approve a trade."
+    },
+    "paper_position_id": null
+}

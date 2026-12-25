@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.env
+*.db
+*.db-*
+Data/derivatives_cache/
+Data/btc_5m_candles.csv
+Data/btc_15m_candles.csv
+Data/btc_derivatives_15m.csv
+Reports/v3_meta_training_dataset.csv

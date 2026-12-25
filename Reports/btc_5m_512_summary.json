@@ -1,0 +1,8 @@
+{
+    "generated_at_utc": "2026-07-09T18:49:49.155447Z",
+    "data_rows": 51839,
+    "candidates_tested": 512,
+    "development_eligible_count": 0,
+    "verdict": "NO_VALID_DEVELOPMENT_STRATEGY",
+    "important_note": "None of the 512 strategies met the minimum development sample and robustness rules. The untouched final test was not opened."
+}

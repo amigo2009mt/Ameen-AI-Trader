@@ -1,0 +1,27 @@
+{
+    "features": [
+        "return_1",
+        "return_4",
+        "return_16",
+        "range_percent",
+        "body_percent",
+        "volume_ratio",
+        "realized_volatility",
+        "oi_change_1",
+        "oi_change_4",
+        "oi_value_change_4",
+        "log_taker_ratio",
+        "taker_ratio_change",
+        "log_top_account_ratio",
+        "log_top_position_ratio",
+        "log_global_account_ratio",
+        "funding_rate",
+        "funding_change",
+        "price_oi_interaction"
+    ],
+    "candidate_count": 18,
+    "robust_candidate_count": 0,
+    "final_holdout_opened": false,
+    "verdict": "NO_ROBUST_DERIVATIVES_MODEL",
+    "important_note": "No model passed the walk-forward development rules, so the final 90-day holdout stayed untouched."
+}

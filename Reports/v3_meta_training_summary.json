@@ -1,0 +1,21 @@
+{
+    "generated_at_utc": "2026-07-09T19:44:42.794503+00:00",
+    "source_system": "backtest_multi_agent_system_v3",
+    "rows_created": 7254,
+    "errors_skipped": 0,
+    "check_every_hours": 6,
+    "future_label_horizon_hours": 24,
+    "minimum_best_action_edge_percent": 0.1,
+    "directional_judge_rows": 987,
+    "judge_direction_profitable_rows": 409,
+    "judge_plan_rows": 987,
+    "judge_plan_profitable_rows": 329,
+    "v3_short_candidates": 54,
+    "best_action_counts": {
+        "BUY": 3078,
+        "SELL": 2942,
+        "WAIT": 1234
+    },
+    "dataset_file": "/Users/ameenahmed/Documents/Ameen AI Trader (AAT)/Reports/v3_meta_training_dataset.csv",
+    "important_note": "Future labels are used only as training targets. They are never included in the agent inputs at decision time."
+}

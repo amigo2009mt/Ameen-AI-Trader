@@ -1,0 +1,19 @@
+{
+    "generated_at_utc": "2026-07-09T17:44:25.422223+00:00",
+    "initial_capital": 10000.0,
+    "final_capital": 10059.71,
+    "strategy_return_percent": 0.5971,
+    "buy_hold_return_percent": 110.7607,
+    "total_trades": 38,
+    "winning_trades": 18,
+    "losing_trades": 20,
+    "win_rate_percent": 47.3684,
+    "profit_factor": 1.1954,
+    "total_fees": 96.24,
+    "decisions_checked": 7184,
+    "errors_skipped": 0,
+    "check_every_hours": 6,
+    "max_hold_hours": 24,
+    "fee_rate_per_side": 0.001,
+    "slippage_rate_per_side": 0.0002
+}

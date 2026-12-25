@@ -1,0 +1,9 @@
+{
+    "architecture": "1H downtrend filter + 5m short entry",
+    "hourly_rows": 43798,
+    "five_minute_rows": 51836,
+    "candidates_tested": 256,
+    "development_eligible": 0,
+    "verdict": "NO_VALID_MULTITIMEFRAME_STRATEGY",
+    "important_note": "The final test remained untouched because no strategy qualified on TRAIN and VALIDATION."
+}

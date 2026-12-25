@@ -1,0 +1,24 @@
+[
+    {
+        "name": "DEVELOPMENT",
+        "initial_capital": 10000.0,
+        "final_capital": 5212.46,
+        "return_percent": -47.875,
+        "trades": 1325,
+        "win_rate_percent": 26.11,
+        "profit_factor": 0.2025,
+        "max_drawdown_percent": 47.875,
+        "fees": 3887.51
+    },
+    {
+        "name": "HOLDOUT",
+        "initial_capital": 10000.0,
+        "final_capital": 7583.39,
+        "return_percent": -24.166,
+        "trades": 571,
+        "win_rate_percent": 24.52,
+        "profit_factor": 0.1617,
+        "max_drawdown_percent": 24.186,
+        "fees": 2007.0
+    }
+]

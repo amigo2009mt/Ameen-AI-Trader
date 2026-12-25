@@ -1,0 +1,13 @@
+{
+    "candidate_count": 112,
+    "families": [
+        "RANGE_MEAN_REVERSION",
+        "TREND_BREAKOUT",
+        "TREND_MOMENTUM",
+        "TREND_PULLBACK"
+    ],
+    "development_eligible_count": 0,
+    "final_holdout_opened": false,
+    "verdict": "NO_ROBUST_STRATEGY_FAMILY",
+    "next_action": "Do not add more parameter combinations. Move to non-price inputs or keep the hourly system as the only paper-trading candidate."
+}

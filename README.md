@@ -20,7 +20,7 @@ So this is not a way to make money. It is where I practise splitting a decision 
 
 ## Built with
 
-Python, scikit-learn and SQLite. I used AI-assisted coding.
+Python, scikit-learn and SQLite.
 
 ## Folders
 
